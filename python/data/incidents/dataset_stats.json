@@ -1,0 +1,18 @@
+{
+  "total_incidents": 100,
+  "seq_len": 256,
+  "input_dim": 64,
+  "anomaly_rate": 0.3,
+  "event_types": {
+    "0": "collision",
+    "1": "software_error",
+    "2": "hardware_failure",
+    "3": "network_timeout",
+    "4": "battery_critical",
+    "5": "motor_overheating",
+    "6": "sensor_malfunction",
+    "7": "navigation_failure",
+    "8": "payload_drop",
+    "9": "emergency_stop"
+  }
+}

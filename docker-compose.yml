@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.python
+    container_name: roboforensics-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./python/checkpoints:/app/checkpoints
+      - ./python/data:/app/data
+      - ./python/logs:/app/logs
+    environment:
+      - MODEL_CHECKPOINT=/app/checkpoints/best_model.pt
+      - INCIDENT_DATABASE=/app/data/incident_database.pt
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - roboforensics
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: roboforensics-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - roboforensics
+
+networks:
+  roboforensics:
+    driver: bridge
+
+volumes:
+  checkpoints:
+  data:
+  logs:
